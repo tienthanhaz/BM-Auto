@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BM Auto Store — Kho ứng dụng miễn phí cho Android Box &amp; Android TV</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bmBg: '#0A0D14',
+            bmCard: '#131824',
+            bmSurface: '#1A2132',
+            bmBorder: '#242D40',
+            bmText: '#F1F5F9',
+            bmMuted: '#94A3B8',
+            bmAccent: '#38BDF8',
+            bmBlue: '#2563EB',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #0A0D14;
+      --card: #131824;
+      --surface: #1A2132;
+      --border: #242D40;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --blue: #2563EB;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Thanh cuộn tối giản */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0D14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #242D40;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38BDF8;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Viền Focus nổi bật cho điều khiển TV Remote / D-Pad / Bàn phím */
+    :focus-visible,
+    .dpad-focus:focus-visible {
+      outline: 3px solid #38BDF8 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2) !important;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#0A0D14] text-[#F1F5F9] flex flex-col selection:bg-[#38BDF8]/30 selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- 1. TOP HEADER                                             -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#0A0D14]/90 backdrop-blur-xl border-b border-[#242D40]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tên thương hiệu -->
+      <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-3 group rounded-xl">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] flex items-center justify-center shadow-lg shadow-[#2563EB]/25 shrink-0">
+          <span class="text-white font-extrabold text-lg tracking-tighter">BM</span>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-[#F1F5F9]">
+            BM Auto <span class="text-[#38BDF8]">Store</span>
+          </h1>
+          <p id="headerSubtitle" class="text-xs text-[#94A3B8] mt-1 font-medium">
+            Kho ứng dụng miễn phí cho Android Box &amp; Android TV
+          </p>
+        </div>
+      </a>
+
+      <!-- Các nút thao tác bên phải -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button
+          onclick="openDonateModal()"
+          class="dpad-focus px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#131824] hover:bg-[#1A2132] border border-[#242D40] text-xs sm:text-sm font-semibold text-[#F1F5F9] flex items-center gap-2 transition-colors"
+        >
+          <svg class="w-4 h-4 text-[#38BDF8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span>Ủng hộ</span>
+        </button>
+
+        <button
+          onclick="openContactModal()"
+          class="dpad-focus px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs sm:text-sm font-semibold text-white flex items-center gap-2 shadow-md shadow-[#2563EB]/25 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <span>Liên hệ</span>
+        </button>
+
+        <button
+          id="configHeaderBtn"
+          onclick="handleConfigButtonClick()"
+          title="Cấu hình &amp; Dữ liệu JSON"
+          aria-label="Cấu hình &amp; Dữ liệu JSON"
+          class="dpad-focus px-3 sm:px-3.5 py-2.5 rounded-xl bg-[#131824] hover:bg-[#1A2132] border border-[#242D40] text-xs sm:text-sm font-semibold text-[#94A3B8] hover:text-[#F1F5F9] flex items-center gap-2 transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Cấu hình</span>
+          <!-- Trạng thái khóa / mở khóa quản trị -->
+          <span id="adminLockStatusIcon" class="flex items-center">
+            <!-- Render bằng JS -->
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. SEARCH & CATEGORY FILTER BAR                           -->
+  <!-- ========================================================= -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 space-y-4">
+    <!-- Ô tìm kiếm -->
+    <div class="relative max-w-2xl">
+      <svg class="w-5 h-5 text-[#94A3B8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Tìm tên ứng dụng, gói cài đặt..."
+        oninput="handleSearch(this.value)"
+        class="w-full pl-12 pr-11 py-3.5 rounded-2xl bg-[#131824] border border-[#242D40] text-sm sm:text-base text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-[#38BDF8] transition-colors"
+      />
+      <button
+        id="clearSearchBtn"
+        onclick="clearSearch()"
+        aria-label="Xóa tìm kiếm"
+        class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-[#1A2132]"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Thanh danh mục (Category Pills) -->
+    <div id="categoryBar" role="tablist" aria-label="Danh mục ứng dụng" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <!-- Render bằng JS -->
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. APP GRID                                               -->
+  <!-- ========================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12 flex-1">
+    <div id="appGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <!-- Render bằng JS -->
+    </div>
+
+    <!-- Trạng thái rỗng -->
+    <div id="emptyState" class="hidden mt-6 py-16 px-4 text-center rounded-2xl bg-[#131824] border border-[#242D40]">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#1A2132] flex items-center justify-center text-[#94A3B8] mb-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-[#F1F5F9]">Không tìm thấy ứng dụng nào</h3>
+      <p class="text-sm text-[#94A3B8] mt-1">Thử tìm với từ khóa khác hoặc chuyển sang danh mục Tất cả.</p>
+      <button onclick="resetAllFilters()" class="dpad-focus mt-4 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-semibold text-white transition-colors">
+        Hiển thị tất cả ứng dụng
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#242D40] py-5 text-center text-xs text-[#94A3B8]">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 <strong class="text-[#F1F5F9]">BM Auto Store</strong> — Kho ứng dụng Android Box &amp; Android TV</span>
+      <span>Điều hướng: Phím mũi tên (D-pad) • Enter để mở • Esc để đóng</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CHI TIẾT ỨNG DỤNG                                  -->
+  <!-- ========================================================= -->
+  <div id="appDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeOnBackdrop(event, 'appDetailModal')">
+    <div class="modal-animate w-full max-w-xl bg-[#131824] border border-[#242D40] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-[#242D40] flex items-start justify-between gap-4 bg-[#1A2132]/50">
+        <div class="flex items-center gap-4 min-w-0">
+          <div id="detailIconWrap" class="w-14 h-14 rounded-2xl shrink-0 overflow-hidden flex items-center justify-center"></div>
+          <div class="min-w-0">
+            <h2 id="detailName" class="text-lg font-extrabold text-[#F1F5F9] truncate">Tên ứng dụng</h2>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <span id="detailVersion" class="px-2 py-0.5 rounded-md bg-[#1A2132] border border-[#242D40] text-xs font-semibold text-[#38BDF8]">v1.0</span>
+              <span id="detailCategory" class="px-2 py-0.5 rounded-md bg-[#2563EB]/20 text-xs font-medium text-[#38BDF8]">Danh mục</span>
+              <span id="detailSize" class="text-xs text-[#94A3B8]">30 MB</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="closeModal('appDetailModal')" aria-label="Đóng" class="dpad-focus p-2 rounded-xl bg-[#1A2132] text-[#94A3B8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40]">
+          <span class="text-xs text-[#94A3B8] font-medium">Package ID</span>
+          <span id="detailPackageId" class="text-xs font-mono text-[#F1F5F9]">com.example.app</span>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-1.5">Mô tả ứng dụng</h3>
+          <p id="detailDesc" class="text-sm text-[#F1F5F9] leading-relaxed"></p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#0A0D14] border border-[#242D40]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8] mb-1.5">Ghi chú &amp; Tối ưu</h3>
+          <p id="detailNotes" class="text-xs sm:text-sm text-[#94A3B8] leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-1.5">Đường dẫn tải APK trực tiếp</h3>
+          <div class="flex items-center gap-2">
+            <input id="detailLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-[#0A0D14] border border-[#242D40] text-xs font-mono text-[#94A3B8] focus:outline-none" />
+            <button onclick="copyText(document.getElementById('detailLinkInput').value, 'Đã sao chép link tải APK')" class="dpad-focus px-3.5 py-2 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-xs font-semibold text-[#F1F5F9] shrink-0">
+              Sao chép
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-[#242D40] bg-[#0A0D14]/60 flex items-center justify-end gap-2.5">
+        <button onclick="closeModal('appDetailModal')" class="dpad-focus px-4 py-2.5 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-xs sm:text-sm font-semibold text-[#F1F5F9]">
+          Đóng
+        </button>
+        <a id="detailDownloadBtn" href="#" onclick="handleDownloadClick(event, this.getAttribute('href'), this.dataset.name)" class="dpad-focus px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs sm:text-sm font-bold text-white flex items-center gap-2 shadow-lg shadow-[#2563EB]/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Tải về APK</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ỦNG HỘ BM AUTO (VIETQR)                            -->
+  <!-- ========================================================= -->
+  <div id="donateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeOnBackdrop(event, 'donateModal')">
+    <div class="modal-animate w-full max-w-md bg-[#131824] border border-[#242D40] rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-[#242D40] flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-[#F1F5F9]">Ủng hộ BM Auto</h2>
+        <button onclick="closeModal('donateModal')" aria-label="Đóng" class="dpad-focus p-2 rounded-xl bg-[#1A2132] text-[#94A3B8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col items-center text-center space-y-4">
+        <div class="bg-white p-3.5 rounded-2xl shadow-xl inline-flex items-center justify-center">
+          <img
+            id="vietqrImage"
+            src=""
+            alt="Mã VietQR Ủng hộ BM Auto"
+            class="w-56 h-56 object-contain rounded-lg"
+            onerror="handleQrImageError(this, 'vietqrFallback')"
+          />
+          <canvas id="vietqrFallback" width="224" height="224" class="hidden rounded-lg"></canvas>
+        </div>
+
+        <p class="text-sm text-[#94A3B8]">
+          Quét mã bằng app ngân hàng. Cảm ơn bạn đã ủng hộ!
+        </p>
+
+        <div class="w-full p-3.5 rounded-xl bg-[#0A0D14] border border-[#242D40] space-y-1.5">
+          <div id="donateBankLabel" class="text-xs font-bold text-[#38BDF8] uppercase tracking-wider">MB BANK</div>
+          <div id="donateOwnerLabel" class="text-sm font-bold text-[#F1F5F9]">BM AUTO STORE</div>
+          <div id="donateNoteLabel" class="text-xs text-[#94A3B8]">Nội dung: Ung ho BM Auto Store</div>
+          <div class="flex items-center justify-center gap-2 pt-1.5">
+            <span id="donateAccountLabel" class="font-mono text-base font-extrabold text-white">0123456789</span>
+            <button
+              onclick="copyText(siteConfig.vietqr.accountNo, 'Đã sao chép số tài khoản!')"
+              class="dpad-focus px-3 py-1.5 rounded-lg bg-[#1A2132] hover:bg-[#2563EB] text-xs font-semibold text-white transition-colors"
+            >
+              Sao chép STK
+            </button>
+          </div>
+        </div>
+
+        <button onclick="closeModal('donateModal')" class="dpad-focus w-full py-3 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-sm font-semibold text-[#F1F5F9] transition-colors">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: LIÊN HỆ HỖ TRỢ CÀI ĐẶT                             -->
+  <!-- ========================================================= -->
+  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeOnBackdrop(event, 'contactModal')">
+    <div class="modal-animate w-full max-w-2xl bg-[#131824] border border-[#242D40] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-[#242D40] flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#F1F5F9]">Liên hệ hỗ trợ cài đặt</h2>
+          <p class="text-xs text-[#94A3B8] mt-0.5">Quét mã bằng điện thoại để mở Zalo / Facebook</p>
+        </div>
+        <button onclick="closeModal('contactModal')" aria-label="Đóng" class="dpad-focus p-2 rounded-xl bg-[#1A2132] text-[#94A3B8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] flex flex-col items-center justify-between text-center gap-4">
+          <div class="space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-[#2563EB]/15 text-[#38BDF8] flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-[#F1F5F9]">Điện thoại</h3>
+            <p class="text-xs text-[#94A3B8]">Gọi trực tiếp hỗ trợ kỹ thuật</p>
+          </div>
+          <a id="contactPhoneLink" href="tel:0900000000" class="dpad-focus w-full py-2.5 px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono text-sm font-bold transition-colors">
+            0900.000.000
+          </a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] flex flex-col items-center text-center gap-3">
+          <h3 class="text-sm font-bold text-[#38BDF8]">Zalo</h3>
+          <div class="bg-white p-2 rounded-xl">
+            <img id="zaloQrImg" src="" alt="QR Zalo" class="w-32 h-32 object-contain" onerror="handleQrImageError(this, 'zaloQrFallback')" />
+            <canvas id="zaloQrFallback" width="128" height="128" class="hidden"></canvas>
+          </div>
+          <a id="contactZaloLink" href="#" target="_blank" rel="noopener" class="text-xs font-mono font-semibold text-[#F1F5F9] hover:text-[#38BDF8]">
+            0900.000.000
+          </a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] flex flex-col items-center text-center gap-3">
+          <h3 class="text-sm font-bold text-[#38BDF8]">Facebook</h3>
+          <div class="bg-white p-2 rounded-xl">
+            <img id="fbQrImg" src="" alt="QR Facebook" class="w-32 h-32 object-contain" onerror="handleQrImageError(this, 'fbQrFallback')" />
+            <canvas id="fbQrFallback" width="128" height="128" class="hidden"></canvas>
+          </div>
+          <a id="contactFbLink" href="#" target="_blank" rel="noopener" class="text-xs font-semibold text-[#F1F5F9] hover:text-[#38BDF8] truncate max-w-full">
+            fb.com/bmautostore
+          </a>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-[#242D40] flex justify-end">
+        <button onclick="closeModal('contactModal')" class="dpad-focus px-6 py-2.5 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-sm font-semibold text-[#F1F5F9]">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ĐĂNG NHẬP QUẢN TRỊ VIÊN + OTP 6 SỐ GMAIL           -->
+  <!-- ========================================================= -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md" onclick="closeOnBackdrop(event, 'adminLoginModal')">
+    <div class="modal-animate w-full max-w-md bg-[#131824] border border-[#242D40] rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-[#242D40] flex items-center justify-between bg-[#1A2132]/40">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#2563EB]/20 border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-[#F1F5F9]">Đăng nhập Quản trị viên</h2>
+            <p class="text-xs text-[#94A3B8]">Bảo mật 2 lớp (Mật khẩu + OTP Email)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('adminLoginModal')" aria-label="Đóng" class="dpad-focus p-2 rounded-xl bg-[#1A2132] text-[#94A3B8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Cảnh báo khóa brute-force -->
+        <div id="authLockoutBanner" class="hidden p-3.5 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-xs text-red-200 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div>
+            <div class="font-bold text-[#EF4444]">Tài khoản tạm khóa bảo mật</div>
+            <div id="authLockoutText" class="mt-0.5">Quá 5 lần thử sai. Vui lòng thử lại sau 05:00.</div>
+          </div>
+        </div>
+
+        <!-- Thông báo lỗi inline -->
+        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-xs font-medium text-red-200"></div>
+
+        <!-- BƯỚC 1: TÊN ĐĂNG NHẬP & MẬT KHẨU -->
+        <form id="authStep1Form" onsubmit="handleStep1Submit(event)" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Tên đăng nhập</label>
+            <input
+              id="loginUsername"
+              type="text"
+              autocomplete="username"
+              placeholder="tienthanhaz"
+              required
+              class="w-full px-4 py-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] placeholder-[#94A3B8]/60 focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Mật khẩu</label>
+            <div class="relative">
+              <input
+                id="loginPassword"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Nhập mật khẩu quản trị"
+                required
+                class="w-full pl-4 pr-11 py-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] placeholder-[#94A3B8]/60 focus:outline-none focus:border-[#38BDF8]"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility('loginPassword', this)"
+                aria-label="Hiện/ẩn mật khẩu"
+                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#94A3B8] hover:text-white"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="step1SubmitBtn"
+            type="submit"
+            class="dpad-focus w-full py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-sm font-bold text-white shadow-lg shadow-[#2563EB]/25 transition-colors"
+          >
+            Tiếp tục &amp; Xác thực OTP 6 số
+          </button>
+
+          <div class="text-center pt-1">
+            <button
+              type="button"
+              onclick="showForgotPasswordView()"
+              class="text-xs font-medium text-[#38BDF8] hover:underline"
+            >
+              Quên mật khẩu / Cấp lại mật khẩu qua mã 6 số
+            </button>
+          </div>
+        </form>
+
+        <!-- LUỒNG QUÊN MẬT KHẨU (NHẬP USERNAME) -->
+        <form id="authForgotForm" onsubmit="handleForgotSubmit(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-xs text-[#94A3B8] leading-relaxed">
+            Nhập tên đăng nhập quản trị để gửi mã xác nhận 6 số ngẫu nhiên về email <strong class="text-[#F1F5F9]">tienthanhaz@gmail.com</strong> và đặt lại mật khẩu mới.
+          </div>
+
+          <div>
+            <label for="forgotUsername" class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Tên đăng nhập quản trị</label>
+            <input
+              id="forgotUsername"
+              type="text"
+              placeholder="tienthanhaz"
+              required
+              class="w-full px-4 py-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] placeholder-[#94A3B8]/60 focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="dpad-focus w-full py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-sm font-bold text-white shadow-lg shadow-[#2563EB]/25 transition-colors"
+          >
+            Gửi mã OTP 6 số xác nhận
+          </button>
+
+          <div class="text-center">
+            <button type="button" onclick="showStep1View()" class="text-xs font-medium text-[#94A3B8] hover:text-white">
+              ← Quay lại đăng nhập
+            </button>
+          </div>
+        </form>
+
+        <!-- BƯỚC 2: XÁC THỰC MÃ OTP 6 SỐ -->
+        <form id="authStep2Form" onsubmit="handleStep2Submit(event)" class="hidden space-y-4">
+          <div class="p-3.5 rounded-xl bg-[#0A0D14] border border-[#242D40] space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#94A3B8]">Email nhận mã OTP:</span>
+              <span class="font-mono font-bold text-[#38BDF8]">tienthanhaz@gmail.com</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#94A3B8]">Hiệu lực mã:</span>
+              <span id="otpExpiryCountdown" class="font-mono font-bold text-[#10B981]">05:00</span>
+            </div>
+          </div>
+
+          <!-- Trạng thái gửi OTP -->
+          <div id="otpBridgeStatusNotice" class="p-3 rounded-xl bg-[#1A2132] border border-[#242D40] text-xs text-[#94A3B8] leading-relaxed"></div>
+
+          <div>
+            <label for="otpCodeInput" class="block text-xs font-semibold text-[#94A3B8] mb-1.5 text-center">Nhập mã xác nhận 6 chữ số</label>
+            <input
+              id="otpCodeInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              autocomplete="one-time-code"
+              placeholder="••••••"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
+              required
+              class="w-full py-3.5 px-4 rounded-xl bg-[#0A0D14] border border-[#242D40] text-center font-mono text-2xl font-extrabold tracking-[0.55em] text-[#F1F5F9] placeholder-[#94A3B8]/40 focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <button
+            id="step2SubmitBtn"
+            type="submit"
+            class="dpad-focus w-full py-3 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition-colors"
+          >
+            Xác nhận &amp; Mở Cấu hình
+          </button>
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="showStep1View()" class="text-xs font-medium text-[#94A3B8] hover:text-white">
+              ← Quay lại
+            </button>
+            <button
+              id="resendOtpBtn"
+              type="button"
+              onclick="triggerOtpDispatch(currentAuthAction)"
+              class="text-xs font-semibold text-[#38BDF8] hover:underline disabled:opacity-40 disabled:no-underline"
+            >
+              Gửi lại mã OTP
+            </button>
+          </div>
+        </form>
+
+        <!-- BƯỚC 3 (QUÊN MẬT KHẨU): ĐẶT MẬT KHẨU MỚI -->
+        <form id="authResetPasswordForm" onsubmit="handleResetPasswordSubmit(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 text-xs text-emerald-200 font-medium">
+            Đã xác thực OTP thành công cho <strong>tienthanhaz</strong>. Hãy đặt mật khẩu mới (tối thiểu 8 ký tự).
+          </div>
+
+          <div>
+            <label for="resetNewPassword" class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Mật khẩu mới</label>
+            <input
+              id="resetNewPassword"
+              type="password"
+              minlength="8"
+              placeholder="Tối thiểu 8 ký tự"
+              required
+              class="w-full px-4 py-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <div>
+            <label for="resetConfirmPassword" class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Nhập lại mật khẩu mới</label>
+            <input
+              id="resetConfirmPassword"
+              type="password"
+              minlength="8"
+              placeholder="Xác nhận mật khẩu mới"
+              required
+              class="w-full px-4 py-3 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="dpad-focus w-full py-3 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition-colors"
+          >
+            Lưu mật khẩu mới &amp; Mở Cấu hình
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL ĐƯỢC BẢO VỆ: CẤU HÌNH & DỮ LIỆU JSON                -->
+  <!-- ========================================================= -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeOnBackdrop(event, 'configModal')">
+    <div class="modal-animate w-full max-w-4xl bg-[#131824] border border-[#242D40] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Header có huy hiệu Quản trị viên & nút Khóa/Đăng xuất -->
+      <div class="p-4 sm:p-5 border-b border-[#242D40] flex flex-wrap items-center justify-between gap-3 bg-[#1A2132]/40">
+        <div class="flex items-center gap-3">
+          <div class="px-3 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 text-xs font-bold text-[#10B981] flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Quản trị viên: tienthanhaz</span>
+          </div>
+          <span class="hidden md:inline text-xs text-[#94A3B8]">Cấu hình &amp; Dữ liệu JSON</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="logoutAdmin()"
+            class="dpad-focus px-3.5 py-2 rounded-xl bg-[#EF4444]/15 hover:bg-[#EF4444]/25 border border-[#EF4444]/30 text-xs font-bold text-red-300 flex items-center gap-1.5 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Khóa / Đăng xuất</span>
+          </button>
+          <button onclick="closeModal('configModal')" aria-label="Đóng" class="dpad-focus p-2 rounded-xl bg-[#1A2132] text-[#94A3B8] hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Tabs -->
+      <div class="px-4 sm:px-5 pt-2 flex gap-1 sm:gap-2 border-b border-[#242D40] overflow-x-auto no-scrollbar">
+        <button id="cfgTabAppsBtn" onclick="switchConfigTab('apps')" class="shrink-0 px-4 py-2.5 text-xs font-bold border-b-2 border-[#38BDF8] text-[#38BDF8]">
+          Quản lý Ứng dụng &amp; JSON
+        </button>
+        <button id="cfgTabSiteBtn" onclick="switchConfigTab('site')" class="shrink-0 px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-[#94A3B8] hover:text-white">
+          Thông tin &amp; VietQR
+        </button>
+        <button id="cfgTabSecurityBtn" onclick="switchConfigTab('security')" class="shrink-0 px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-[#94A3B8] hover:text-white">
+          Bảo mật &amp; OTP Gmail
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- TAB 1: QUẢN LÝ ỨNG DỤNG & JSON -->
+        <div id="cfgAppsPanel" class="space-y-5">
+          <!-- Form thêm nhanh ứng dụng -->
+          <form onsubmit="handleQuickAddApp(event)" class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Thêm nhanh ứng dụng mới</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input id="addAppName" type="text" required placeholder="Tên ứng dụng *" class="px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <select id="addAppCategory" class="px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]">
+                <option value="apps">Ứng dụng</option>
+                <option value="youtube">YouTube</option>
+                <option value="tv">Truyền hình</option>
+                <option value="movies">Phim ảnh</option>
+                <option value="voice">Giọng nói</option>
+                <option value="camera">Camera</option>
+              </select>
+              <input id="addAppVersion" type="text" placeholder="Phiên bản (VD: v2.1.0)" class="px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <input id="addAppSize" type="text" placeholder="Dung lượng (VD: 35 MB)" class="px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <input id="addAppUrl" type="url" placeholder="Link tải APK (https://...)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <input id="addAppDesc" type="text" placeholder="Mô tả ngắn gọn về ứng dụng" class="sm:col-span-2 lg:col-span-3 px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="dpad-focus px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white">
+                + Thêm vào danh sách
+              </button>
+            </div>
+          </form>
+
+          <!-- Danh sách ứng dụng hiện có với nút xóa -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">Danh sách ứng dụng hiện có (<span id="manageAppsCount">0</span>)</h3>
+            <div id="manageAppsList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+              <!-- Render bằng JS -->
+            </div>
+          </div>
+
+          <!-- Nạp từ URL JSON & Trình chỉnh sửa JSON -->
+          <div class="space-y-3 pt-2 border-t border-[#242D40]">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="jsonUrlInput" type="url" placeholder="Nhập URL tệp JSON (VD: https://.../apps.json) để nạp nhanh..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-xs text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-[#38BDF8]" />
+              <button onclick="fetchAppsFromUrl()" class="dpad-focus px-4 py-2.5 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-xs font-semibold text-[#38BDF8] shrink-0">
+                Tải từ URL
+              </button>
+            </div>
+
+            <textarea id="appsJsonEditor" rows="9" class="w-full p-3.5 rounded-xl bg-[#0A0D14] border border-[#242D40] font-mono text-xs text-[#38BDF8] focus:outline-none focus:border-[#38BDF8] leading-relaxed"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportAppsJson()" class="dpad-focus px-3.5 py-2 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-xs font-semibold text-[#F1F5F9]">
+                  Xuất tệp .JSON
+                </button>
+                <button onclick="restoreDefaults()" class="dpad-focus px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300">
+                  Khôi phục mặc định
+                </button>
+              </div>
+              <button onclick="saveAppsJson()" class="dpad-focus px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white">
+                Áp dụng JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: THÔNG TIN & VIETQR -->
+        <form id="cfgSitePanel" onsubmit="saveSiteConfigForm(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Dòng mô tả cửa hàng (Subtitle)</label>
+              <input id="cfgSubtitle" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Mã ngân hàng VietQR (VD: MB, VCB, TCB)</label>
+              <input id="cfgBankId" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Số tài khoản</label>
+              <input id="cfgAccountNo" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm font-mono text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Tên chủ tài khoản</label>
+              <input id="cfgAccountName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Nội dung chuyển khoản</label>
+              <input id="cfgAddInfo" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Số điện thoại hỗ trợ</label>
+              <input id="cfgPhone" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm font-mono text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Số Zalo / Link Zalo</label>
+              <input id="cfgZalo" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm font-mono text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-1">Đường dẫn Facebook</label>
+              <input id="cfgFacebook" type="url" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0D14] border border-[#242D40] text-sm text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="dpad-focus px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white">
+              Lưu thông tin &amp; VietQR
+            </button>
+          </div>
+        </form>
+
+        <!-- TAB 3: BẢO MẬT & OTP GMAIL -->
+        <div id="cfgSecurityPanel" class="hidden space-y-5">
+          <!-- Đổi mật khẩu quản trị -->
+          <form onsubmit="handleChangePasswordSubmit(event)" class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] space-y-3.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Đổi mật khẩu Quản trị viên (tienthanhaz)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="secCurrentPass" type="password" required placeholder="Mật khẩu hiện tại" class="px-3.5 py-2.5 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <input id="secNewPass" type="password" required minlength="8" placeholder="Mật khẩu mới (≥ 8 ký tự)" class="px-3.5 py-2.5 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <input id="secConfirmPass" type="password" required minlength="8" placeholder="Xác nhận mật khẩu mới" class="px-3.5 py-2.5 rounded-xl bg-[#131824] border border-[#242D40] text-xs text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="dpad-focus px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white">
+                Cập nhật mật khẩu (SHA-256)
+              </button>
+            </div>
+
+            <!-- Hiển thị mã băm SHA-256 để dán vào GitHub Pages -->
+            <div id="generatedHashBox" class="hidden pt-2 border-t border-[#242D40] space-y-1.5">
+              <p class="text-[11px] text-[#10B981] font-medium">
+                Đã lưu mật khẩu mới. Sao chép mã SHA-256 bên dưới dán vào <code class="text-white">DEFAULT_AUTH_CONFIG.passwordSha256</code> nếu bạn triển khai lên GitHub Pages:
+              </p>
+              <div class="flex items-center gap-2">
+                <input id="generatedHashOutput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-[#131824] border border-[#242D40] font-mono text-[11px] text-[#38BDF8] focus:outline-none" />
+                <button type="button" onclick="copyText(document.getElementById('generatedHashOutput').value, 'Đã sao chép mã băm SHA-256!')" class="dpad-focus px-3 py-2 rounded-xl bg-[#1A2132] hover:bg-[#242D40] text-xs font-semibold text-white shrink-0">
+                  Sao chép
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Cầu nối Google Apps Script gửi OTP trực tiếp về Gmail -->
+          <div class="p-4 rounded-2xl bg-[#0A0D14] border border-[#242D40] space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Cầu nối gửi OTP 6 số về tienthanhaz@gmail.com</h3>
+                <p class="text-xs text-[#94A3B8] mt-0.5">Dán URL Web App của Google Apps Script để gửi mã OTP tự động 100% miễn phí.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="secAppsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#131824] border border-[#242D40] text-xs font-mono text-[#F1F5F9] focus:outline-none focus:border-[#38BDF8]" />
+              <button type="button" onclick="saveAppsScriptUrl()" class="dpad-focus px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white shrink-0">
+                Lưu URL
+              </button>
+              <button type="button" onclick="sendTestOtpEmail()" class="dpad-focus px-4 py-2.5 rounded-xl bg-[#10B981]/20 hover:bg-[#10B981]/30 border border-[#10B981]/40 text-xs font-bold text-[#10B981] shrink-0">
+                Gửi thử mã OTP 6 số về tienthanhaz@gmail.com
+              </button>
+            </div>
+
+            <!-- Mã nguồn Code.gs sẵn sàng sao chép -->
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#94A3B8]">Mã nguồn Google Apps Script (Code.gs) — Triển khai trong 2 phút:</span>
+                <button type="button" onclick="copyText(document.getElementById('gasCodeBlock').textContent, 'Đã sao chép mã nguồn Code.gs!')" class="dpad-focus px-3 py-1 rounded-lg bg-[#1A2132] hover:bg-[#242D40] text-xs font-semibold text-[#38BDF8]">
+                  Sao chép Code.gs
+                </button>
+              </div>
+              <pre id="gasCodeBlock" class="p-3.5 rounded-xl bg-[#131824] border border-[#242D40] text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents || '{}');
+    var targetEmail = 'tienthanhaz@gmail.com';
+    var otp = String(data.otp || '').replace(/[^0-9]/g, '').slice(0, 6);
+    var actionLabel = data.action === 'reset_password'
+      ? 'Cap lai mat khau quan tri'
+      : 'Dang nhap Cau hinh & JSON';
+
+    if (otp.length !== 6) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid OTP' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    GmailApp.sendEmail(
+      targetEmail,
+      '[BM Auto Store] Ma xac nhan OTP: ' + otp,
+      'Xin chao tienthanhaz,\n\n' +
+      'Ma xac nhan OTP 6 so cho yeu cau "' + actionLabel + '" la: ' + otp + '\n' +
+      'Ma co hieu luc trong 5 phut. Khong chia se ma nay cho bat ky ai.\n\n' +
+      '— BM Auto Store Security'
+    );
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Thông báo -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- CẤU HÌNH & LOGIC ỨNG DỤNG                                 -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. CẤU HÌNH BẢO MẬT QUẢN TRỊ VIÊN
+     */
+    const DEFAULT_AUTH_CONFIG = {
+      username: 'tienthanhaz',
+      email: 'tienthanhaz@gmail.com',
+      initialPasswordB64: 'Qm1BdXRvQDIwMjYh',
+      bootstrapOtpB64: 'NzM5NDE4',
+      passwordSha256: '',
+      appsScriptUrl: '',
+      sessionTimeoutMinutes: 30
+    };
+
+    /**
+     * 2. CẤU HÌNH TRANG WEB & VIETQR
+     */
+    const DEFAULT_SITE_CONFIG = {
+      subtitle: 'Kho ứng dụng miễn phí cho Android Box & Android TV',
+      vietqr: {
+        bankId: 'MB',
+        accountNo: '0123456789',
+        accountName: 'BM AUTO STORE',
+        addInfo: 'Ung ho BM Auto Store'
+      },
+      contact: {
+        phone: '0900000000',
+        zalo: '0900000000',
+        facebookUrl: 'https://facebook.com/bmautostore',
+        facebookLabel: 'fb.com/bmautostore'
+      }
+    };
+
+    /**
+     * 3. 8 DANH MỤC ỨNG DỤNG
+     */
+    const CATEGORIES = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'recommended', label: 'Đề xuất' },
+      { id: 'apps', label: 'Ứng dụng' },
+      { id: 'youtube', label: 'YouTube' },
+      { id: 'tv', label: 'Truyền hình' },
+      { id: 'movies', label: 'Phim ảnh' },
+      { id: 'voice', label: 'Giọng nói' },
+      { id: 'camera', label: 'Camera' }
+    ];
+
+    /**
+     * 4. DANH SÁCH ỨNG DỤNG MẪU CHO ANDROID BOX & ANDROID TV VIỆT NAM
+     */
+    const DEFAULT_APPS = [
+      {
+        id: 'vietmap-live',
+        name: 'Vietmap Live',
+        packageId: 'vn.vietmap.live',
+        version: 'v2.9.4',
+        size: '68 MB',
+        category: 'apps',
+        recommended: true,
+        color: '#2563EB',
+        icon: '',
+        description: 'Bản đồ dẫn đường trực tuyến cảnh báo tốc độ giới hạn, camera phạt nguội và khu dân cư cập nhật hàng tuần.',
+        notes: '• Tối ưu hiển thị ngang cho màn hình Android ô tô & Android Box.\n• Hỗ trợ cảnh báo giọng nói tiếng Việt rõ ràng.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'navitel',
+        name: 'Navitel Navigator',
+        packageId: 'com.navitel',
+        version: 'v11.11.980',
+        size: '92 MB',
+        category: 'apps',
+        recommended: true,
+        color: '#16A34A',
+        icon: '',
+        description: 'Phần mềm dẫn đường ngoại tuyến (Offline) không cần mạng 4G, hiển thị 3D và cảnh báo tốc độ chính xác.',
+        notes: '• Hoạt động ổn định khi đi qua vùng mất sóng.\n• Giao diện dễ quan sát cả ngày lẫn đêm.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'smarttube',
+        name: 'SmartTube',
+        packageId: 'com.teamsmart.videomanager.tv',
+        version: 'v24.12',
+        size: '31 MB',
+        category: 'youtube',
+        recommended: true,
+        color: '#DC2626',
+        icon: '',
+        description: 'Xem YouTube không quảng cáo, tự động bỏ qua đoạn tài trợ, hỗ trợ 4K HDR tối ưu cho Android TV & Box.',
+        notes: '• Hỗ trợ điều khiển D-pad / phím vô lăng mượt mà.\n• Tích hợp SponsorBlock tự động bỏ qua quảng cáo.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'tizentube',
+        name: 'TizenTube',
+        packageId: 'io.github.reisxd.tizentube',
+        version: 'v1.9.5',
+        size: '24 MB',
+        category: 'youtube',
+        recommended: false,
+        color: '#E11D48',
+        icon: '',
+        description: 'Giao diện YouTube TV nguyên bản nhưng tích hợp sẵn bộ lọc chặn quảng cáo thông minh, nhẹ và nhanh.',
+        notes: '• Phù hợp cho các dòng Android Box cấu hình tầm trung.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'youtube-revanced',
+        name: 'YouTube ReVanced',
+        packageId: 'app.revanced.android.youtube',
+        version: 'v19.43.41',
+        size: '74 MB',
+        category: 'youtube',
+        recommended: true,
+        color: '#B91C1C',
+        icon: '',
+        description: 'Phiên bản YouTube chạy nền không quảng cáo, hỗ trợ chia đôi màn hình trên màn hình Android ô tô.',
+        notes: '• Cần cài đặt kèm MicroG để đăng nhập tài khoản Google.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'vtvgo',
+        name: 'VTVgo',
+        packageId: 'vn.vtv.vtvgo',
+        version: 'v3.2.8',
+        size: '38 MB',
+        category: 'tv',
+        recommended: true,
+        color: '#1D4ED8',
+        icon: '',
+        description: 'Xem trực tuyến đầy đủ các kênh VTV1 - VTV9, tin tức thời sự và thể thao bản quyền miễn phí.',
+        notes: '• Giao diện tối ưu cho màn hình lớn Android TV / Box.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'monstertv',
+        name: 'Monster TV',
+        packageId: 'com.monstertv.android',
+        version: 'v2.9.6',
+        size: '22 MB',
+        category: 'tv',
+        recommended: true,
+        color: '#7C3AED',
+        icon: '',
+        description: 'Tổng hợp hơn 200 kênh truyền hình trong nước, quốc tế và các kênh bóng đá thể thao tốc độ cao.',
+        notes: '• Nguồn phát ổn định, tối ưu băng thông khi dùng sim 4G trên xe.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'kiki-auto',
+        name: 'Kiki Auto',
+        packageId: 'vn.zalo.kiki.auto',
+        version: 'v3.5.0',
+        size: '36 MB',
+        category: 'voice',
+        recommended: true,
+        color: '#0284C7',
+        icon: '',
+        description: 'Trợ lý giọng nói tiếng Việt 3 miền cho ô tô: mở bản đồ, mở nhạc, tra cứu phạt nguội hoàn toàn rảnh tay.',
+        notes: '• Nghe hiểu tự nhiên ngay cả khi có tiếng ồn khoang lái.\n• Hỗ trợ gán phím vô lăng.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'carstream',
+        name: 'CarStream',
+        packageId: 'com.thekirankumar.youtubeauto',
+        version: 'v2.0.5',
+        size: '15 MB',
+        category: 'movies',
+        recommended: false,
+        color: '#EA580C',
+        icon: '',
+        description: 'Trình phát video và nội dung giải trí trực tuyến tối ưu hóa cho hệ thống màn hình xe hơi Android Auto.',
+        notes: '• Hỗ trợ điều khiển cảm ứng đơn giản, gọn gàng.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'google-maps',
+        name: 'Google Maps',
+        packageId: 'com.google.android.apps.maps',
+        version: 'v11.152.0',
+        size: '84 MB',
+        category: 'apps',
+        recommended: true,
+        color: '#059669',
+        icon: '',
+        description: 'Bản đồ dẫn đường toàn cầu với dữ liệu giao thông thời gian thực, tìm kiếm địa điểm và lộ trình tối ưu.',
+        notes: '• Hỗ trợ chế độ giao diện tối tự động khi lái xe ban đêm.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'waze',
+        name: 'Waze Navigation',
+        packageId: 'com.waze',
+        version: 'v4.108.0',
+        size: '78 MB',
+        category: 'apps',
+        recommended: false,
+        color: '#0EA5E9',
+        icon: '',
+        description: 'Bản đồ dẫn đường cộng đồng cảnh báo ùn tắc, tai nạn, chướng ngại vật theo thời gian thực.',
+        notes: '• Giao diện lớn, dễ bấm trên màn hình ô tô.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'zing-mp3',
+        name: 'Zing MP3',
+        packageId: 'com.zing.mp3',
+        version: 'v24.10.2',
+        size: '49 MB',
+        category: 'movies',
+        recommended: true,
+        color: '#9333EA',
+        icon: '',
+        description: 'Kho nhạc trực tuyến chất lượng cao, playlist lái xe đường dài và hỗ trợ điều khiển bằng trợ lý Kiki.',
+        notes: '• Hỗ trợ phát nhạc nền mượt mà khi đang mở bản đồ.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      },
+      {
+        id: 'icar-elliview',
+        name: 'ICAR Elliview Cam',
+        packageId: 'vn.icar.elliview.dvr',
+        version: 'v4.2.1',
+        size: '44 MB',
+        category: 'camera',
+        recommended: true,
+        color: '#D97706',
+        icon: '',
+        description: 'Xem trực tiếp, quản lý và tải lại video từ camera hành trình USB trên màn hình Android ô tô.',
+        notes: '• Hỗ trợ giải mã H.265 và khóa video khẩn cấp.',
+        downloadUrl: '#thay-link-apk-tai-day'
+      }
+    ];
+
+    // Khóa lưu trữ LocalStorage / SessionStorage
+    const KEY_APPS = 'bm_auto_store_apps_v3';
+    const KEY_CONFIG = 'bm_auto_store_config_v3';
+    const KEY_PASS_HASH = 'bm_auto_admin_pass_hash_v1';
+    const KEY_GAS_URL = 'bm_auto_admin_gas_url_v1';
+    const KEY_LOCKOUT = 'bm_auto_admin_lockout_v1';
+    const KEY_SESSION = 'bm_auto_admin_session_v1';
+
+    // Trạng thái ứng dụng
+    let siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+    let appsList = JSON.parse(JSON.stringify(DEFAULT_APPS));
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // Trạng thái xác thực OTP
+    let activeOtp = null;          // { code, expiresAt, action }
+    let currentAuthAction = 'login'; // 'login' | 'reset_password'
+    let otpCountdownTimer = null;
+    let resendCooldownTimer = null;
+    let lockoutTimer = null;
+
+    // Khởi chạy
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      applyHeaderSubtitle();
+      updateAdminLockIcon();
+      renderCategories();
+      renderApps();
+      setupDpadNavigation();
+    });
+
+    function loadFromStorage() {
+      try {
+        const savedApps = localStorage.getItem(KEY_APPS);
+        if (savedApps) appsList = JSON.parse(savedApps);
+      } catch (e) {
+        appsList = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      }
+
+      try {
+        const savedCfg = localStorage.getItem(KEY_CONFIG);
+        if (savedCfg) {
+          const parsed = JSON.parse(savedCfg);
+          siteConfig = Object.assign({}, DEFAULT_SITE_CONFIG, parsed);
+        }
+      } catch (e) {
+        siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(KEY_APPS, JSON.stringify(appsList));
+        localStorage.setItem(KEY_CONFIG, JSON.stringify(siteConfig));
+      } catch (e) {
+        showToast('Không thể lưu vào bộ nhớ trình duyệt', 'error');
+      }
+    }
+
+    function applyHeaderSubtitle() {
+      const el = document.getElementById('headerSubtitle');
+      if (el) el.textContent = siteConfig.subtitle || DEFAULT_SITE_CONFIG.subtitle;
+    }
+
+    // =========================================================
+    // SHA-256 (Web Crypto API + Pure-JS Fallback cho file://)
+    // =========================================================
+    async function computeSha256Hex(message) {
+      if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+        try {
+          const data = new TextEncoder().encode(message);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        } catch (e) {
+          // Fallback xuống pure-JS
+        }
+      }
+      return sha256PureJs(message);
+    }
+
+    function sha256PureJs(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const maxWord = Math.pow(2, 32);
+      const result = [];
+      const words = [];
+      const utf8 = unescape(encodeURIComponent(ascii));
+      const asciiBitLength = utf8.length * 8;
+
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      let padded = utf8 + '\x80';
+      while (padded.length % 64 - 56) padded += '\x00';
+      for (let i = 0; i < padded.length; i++) {
+        const j = padded.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result.push((b < 16 ? '0' : '') + b.toString(16));
+        }
+      }
+      return result.join('');
+    }
+
+    async function hashAdminPassword(rawPassword) {
+      return computeSha256Hex('bm_auto_salt_2026:' + rawPassword);
+    }
+
+    // =========================================================
+    // QUẢN LÝ PHIÊN ĐĂNG NHẬP & CHỐNG BRUTE-FORCE
+    // =========================================================
+    function isAdminAuthenticated() {
+      try {
+        const raw = sessionStorage.getItem(KEY_SESSION);
+        if (!raw) return false;
+        const session = JSON.parse(raw);
+        if (session && session.username === DEFAULT_AUTH_CONFIG.username && Date.now() < session.expiresAt) {
+          return true;
+        }
+        sessionStorage.removeItem(KEY_SESSION);
+      } catch (e) {}
+      return false;
+    }
+
+    function createAdminSession() {
+      const expiresAt = Date.now() + (DEFAULT_AUTH_CONFIG.sessionTimeoutMinutes || 30) * 60 * 1000;
+      sessionStorage.setItem(KEY_SESSION, JSON.stringify({
+        username: DEFAULT_AUTH_CONFIG.username,
+        expiresAt
+      }));
+      clearFailedAttempts();
+      updateAdminLockIcon();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(KEY_SESSION);
+      updateAdminLockIcon();
+      closeModal('configModal');
+      showToast('Đã khóa và đăng xuất phiên quản trị viên.', 'info');
+    }
+
+    function updateAdminLockIcon() {
+      const el = document.getElementById('adminLockStatusIcon');
+      const btn = document.getElementById('configHeaderBtn');
+      if (!el || !btn) return;
+
+      if (isAdminAuthenticated()) {
+        el.innerHTML = `<svg class="w-4 h-4 text-[#10B981]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`;
+        btn.classList.add('border-[#10B981]/50', 'text-[#F1F5F9]');
+      } else {
+        el.innerHTML = `<svg class="w-3.5 h-3.5 text-[#94A3B8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+        btn.classList.remove('border-[#10B981]/50', 'text-[#F1F5F9]');
+      }
+    }
+
+    function getLockoutState() {
+      try {
+        const raw = localStorage.getItem(KEY_LOCKOUT);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { failures: 0, lockedUntil: 0 };
+    }
+
+    function recordFailedAttempt() {
+      const state = getLockoutState();
+      state.failures = (state.failures || 0) + 1;
+      if (state.failures >= 5) {
+        state.lockedUntil = Date.now() + 5 * 60 * 1000;
+        state.failures = 0;
+      }
+      localStorage.setItem(KEY_LOCKOUT, JSON.stringify(state));
+      refreshLockoutUi();
+      return state;
+    }
+
+    function clearFailedAttempts() {
+      localStorage.removeItem(KEY_LOCKOUT);
+      refreshLockoutUi();
+    }
+
+    function isLockedOut() {
+      const state = getLockoutState();
+      return state.lockedUntil && Date.now() < state.lockedUntil;
+    }
+
+    function refreshLockoutUi() {
+      const banner = document.getElementById('authLockoutBanner');
+      const textEl = document.getElementById('authLockoutText');
+      if (lockoutTimer) clearInterval(lockoutTimer);
+
+      const update = () => {
+        const state = getLockoutState();
+        const remaining = (state.lockedUntil || 0) - Date.now();
+        if (remaining > 0) {
+          banner.classList.remove('hidden');
+          const mins = String(Math.floor(remaining / 60000)).padStart(2, '0');
+          const secs = String(Math.floor((remaining % 60000) / 1000)).padStart(2, '0');
+          textEl.textContent = `Quá 5 lần thử sai liên tiếp. Vui lòng thử lại sau ${mins}:${secs}.`;
+        } else {
+          banner.classList.add('hidden');
+          if (lockoutTimer) clearInterval(lockoutTimer);
+        }
+      };
+
+      update();
+      if (isLockedOut()) {
+        lockoutTimer = setInterval(update, 1000);
+      }
+    }
+
+    function getActivePasswordHash() {
+      return localStorage.getItem(KEY_PASS_HASH) || DEFAULT_AUTH_CONFIG.passwordSha256 || '';
+    }
+
+    function getActiveAppsScriptUrl() {
+      return (localStorage.getItem(KEY_GAS_URL) || DEFAULT_AUTH_CONFIG.appsScriptUrl || '').trim();
+    }
+
+    async function verifyAdminPassword(inputPassword) {
+      const storedHash = getActivePasswordHash();
+      if (storedHash) {
+        const computed = await hashAdminPassword(inputPassword);
+        return computed === storedHash;
+      }
+      return inputPassword === atob(DEFAULT_AUTH_CONFIG.initialPasswordB64);
+    }
+
+    // =========================================================
+    // LUỒNG ĐĂNG NHẬP & XÁC THỰC OTP 6 SỐ
+    // =========================================================
+    function handleConfigButtonClick() {
+      if (isAdminAuthenticated()) {
+        openConfigModal();
+      } else {
+        openAdminLoginModal();
+      }
+    }
+
+    function openAdminLoginModal() {
+      showStep1View();
+      refreshLockoutUi();
+      openModal('adminLoginModal');
+      setTimeout(() => document.getElementById('loginUsername')?.focus(), 100);
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function showStep1View() {
+      setAuthError('');
+      document.getElementById('authStep1Form').classList.remove('hidden');
+      document.getElementById('authForgotForm').classList.add('hidden');
+      document.getElementById('authStep2Form').classList.add('hidden');
+      document.getElementById('authResetPasswordForm').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function showForgotPasswordView() {
+      setAuthError('');
+      document.getElementById('authStep1Form').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.remove('hidden');
+      document.getElementById('authStep2Form').classList.add('hidden');
+      document.getElementById('authResetPasswordForm').classList.add('hidden');
+      document.getElementById('forgotUsername').value = document.getElementById('loginUsername').value || '';
+    }
+
+    function showStep2View() {
+      setAuthError('');
+      document.getElementById('authStep1Form').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.add('hidden');
+      document.getElementById('authStep2Form').classList.remove('hidden');
+      document.getElementById('authResetPasswordForm').classList.add('hidden');
+      document.getElementById('otpCodeInput').value = '';
+      document.getElementById('step2SubmitBtn').textContent =
+        currentAuthAction === 'reset_password' ? 'Xác nhận OTP & Đặt mật khẩu mới' : 'Xác nhận & Mở Cấu hình';
+      setTimeout(() => document.getElementById('otpCodeInput')?.focus(), 100);
+    }
+
+    function showResetPasswordView() {
+      setAuthError('');
+      document.getElementById('authStep1Form').classList.add('hidden');
+      document.getElementById('authForgotForm').classList.add('hidden');
+      document.getElementById('authStep2Form').classList.add('hidden');
+      document.getElementById('authResetPasswordForm').classList.remove('hidden');
+      document.getElementById('resetNewPassword').value = '';
+      document.getElementById('resetConfirmPassword').value = '';
+    }
+
+    function generateRandomOtp6() {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+
+    async function handleStep1Submit(e) {
+      e.preventDefault();
+      if (isLockedOut()) {
+        refreshLockoutUi();
+        return;
+      }
+
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      const isUserValid = username === DEFAULT_AUTH_CONFIG.username.toLowerCase();
+      const isPassValid = isUserValid ? await verifyAdminPassword(password) : false;
+
+      if (!isUserValid || !isPassValid) {
+        const st = recordFailedAttempt();
+        if (st.lockedUntil && Date.now() < st.lockedUntil) {
+          setAuthError('Bạn đã nhập sai 5 lần liên tiếp. Hệ thống tạm khóa 5 phút.');
+        } else {
+          setAuthError(`Sai tên đăng nhập hoặc mật khẩu. (Còn ${5 - st.failures} lần thử)`);
+        }
+        return;
+      }
+
+      currentAuthAction = 'login';
+      showStep2View();
+      await triggerOtpDispatch('login');
+    }
+
+    async function handleForgotSubmit(e) {
+      e.preventDefault();
+      if (isLockedOut()) {
+        refreshLockoutUi();
+        return;
+      }
+
+      const username = document.getElementById('forgotUsername').value.trim().toLowerCase();
+      if (username !== DEFAULT_AUTH_CONFIG.username.toLowerCase()) {
+        recordFailedAttempt();
+        setAuthError('Tên đăng nhập quản trị không chính xác.');
+        return;
+      }
+
+      currentAuthAction = 'reset_password';
+      showStep2View();
+      await triggerOtpDispatch('reset_password');
+    }
+
+    async function triggerOtpDispatch(action) {
+      const otp = generateRandomOtp6();
+      activeOtp = {
+        code: otp,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+        action
+      };
+      startOtpCountdown();
+      startResendCooldown();
+
+      const gasUrl = getActiveAppsScriptUrl();
+      const notice = document.getElementById('otpBridgeStatusNotice');
+
+      if (gasUrl) {
+        notice.innerHTML = `Đang gửi mã OTP 6 số ngẫu nhiên tới <strong class="text-[#F1F5F9]">${DEFAULT_AUTH_CONFIG.email}</strong>...`;
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              email: DEFAULT_AUTH_CONFIG.email,
+              username: DEFAULT_AUTH_CONFIG.username,
+              otp,
+              action,
+              appName: 'BM Auto Store'
+            })
+          });
+          notice.innerHTML = `<span class="text-[#10B981] font-semibold">Đã gửi yêu cầu phát mã OTP 6 số!</span> Vui lòng kiểm tra hộp thư đến (hoặc mục Thư rác) của <strong class="text-[#F1F5F9]">${DEFAULT_AUTH_CONFIG.email}</strong>.`;
+          showToast('Đã gửi mã OTP 6 số về tienthanhaz@gmail.com', 'success');
+        } catch (err) {
+          notice.innerHTML = `<span class="text-amber-300 font-semibold">Không thể kết nối cầu nối Apps Script.</span> Vui lòng kiểm tra lại kết nối mạng hoặc URL cầu nối.`;
+        }
+      } else {
+        notice.innerHTML = `Chưa kết nối cầu nối Google Apps Script gửi email tự động. Hãy nhập <strong class="text-[#F1F5F9]">mã xác nhận 6 số khởi tạo</strong> đã cấp cho <strong class="text-[#38BDF8]">${DEFAULT_AUTH_CONFIG.email}</strong> để đăng nhập lần đầu và thiết lập cầu nối Gmail trong tab <em>Bảo mật &amp; OTP Gmail</em>.`;
+      }
+    }
+
+    function startOtpCountdown() {
+      if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+      const el = document.getElementById('otpExpiryCountdown');
+      const tick = () => {
+        if (!activeOtp) return;
+        const rem = activeOtp.expiresAt - Date.now();
+        if (rem <= 0) {
+          el.textContent = 'Hết hạn';
+          el.classList.replace('text-[#10B981]', 'text-[#EF4444]');
+          clearInterval(otpCountdownTimer);
+          return;
+        }
+        el.classList.remove('text-[#EF4444]');
+        el.classList.add('text-[#10B981]');
+        const m = String(Math.floor(rem / 60000)).padStart(2, '0');
+        const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      };
+      tick();
+      otpCountdownTimer = setInterval(tick, 1000);
+    }
+
+    function startResendCooldown() {
+      if (resendCooldownTimer) clearInterval(resendCooldownTimer);
+      const btn = document.getElementById('resendOtpBtn');
+      let sec = 60;
+      btn.disabled = true;
+      btn.textContent = `Gửi lại mã (${sec}s)`;
+      resendCooldownTimer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(resendCooldownTimer);
+          btn.disabled = false;
+          btn.textContent = 'Gửi lại mã OTP';
+        } else {
+          btn.textContent = `Gửi lại mã (${sec}s)`;
+        }
+      }, 1000);
+    }
+
+    function handleStep2Submit(e) {
+      e.preventDefault();
+      if (isLockedOut()) {
+        refreshLockoutUi();
+        return;
+      }
+
+      if (!activeOtp || Date.now() > activeOtp.expiresAt) {
+        setAuthError('Mã OTP đã hết hạn. Vui lòng bấm "Gửi lại mã OTP".');
+        return;
+      }
+
+      const entered = document.getElementById('otpCodeInput').value.trim();
+      const gasUrl = getActiveAppsScriptUrl();
+      let isValidOtp = false;
+
+      if (gasUrl) {
+        isValidOtp = entered === activeOtp.code;
+      } else {
+        isValidOtp = entered === atob(DEFAULT_AUTH_CONFIG.bootstrapOtpB64);
+      }
+
+      if (!isValidOtp) {
+        const st = recordFailedAttempt();
+        if (st.lockedUntil && Date.now() < st.lockedUntil) {
+          setAuthError('Nhập sai mã OTP quá 5 lần. Hệ thống tạm khóa 5 phút.');
+        } else {
+          setAuthError(`Mã xác nhận 6 số không chính xác. (Còn ${5 - st.failures} lần thử)`);
+        }
+        return;
+      }
+
+      activeOtp = null;
+      if (currentAuthAction === 'reset_password') {
+        showResetPasswordView();
+      } else {
+        createAdminSession();
+        closeModal('adminLoginModal');
+        openConfigModal();
+        showToast('Đăng nhập quản trị viên thành công!', 'success');
+      }
+    }
+
+    async function handleResetPasswordSubmit(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('resetNewPassword').value;
+      const p2 = document.getElementById('resetConfirmPassword').value;
+      if (p1.length < 8) {
+        setAuthError('Mật khẩu mới phải có ít nhất 8 ký tự.');
+        return;
+      }
+      if (p1 !== p2) {
+        setAuthError('Mật khẩu xác nhận không khớp.');
+        return;
+      }
+
+      const newHash = await hashAdminPassword(p1);
+      localStorage.setItem(KEY_PASS_HASH, newHash);
+      createAdminSession();
+      closeModal('adminLoginModal');
+      openConfigModal();
+      switchConfigTab('security');
+      document.getElementById('generatedHashOutput').value = newHash;
+      document.getElementById('generatedHashBox').classList.remove('hidden');
+      showToast('Đã đặt lại mật khẩu quản trị thành công!', 'success');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    // =========================================================
+    // RENDER DANH MỤC & LƯỚI ỨNG DỤNG
+    // =========================================================
+    function getCategoryCount(catId) {
+      if (catId === 'all') return appsList.length;
+      if (catId === 'recommended') return appsList.filter(a => a.recommended).length;
+      return appsList.filter(a => a.category === catId).length;
+    }
+
+    function getCategoryLabel(catId) {
+      const c = CATEGORIES.find(item => item.id === catId);
+      return c ? c.label : 'Ứng dụng';
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === activeCategory;
+        const count = getCategoryCount(cat.id);
+        return `
+          <button
+            role="tab"
+            aria-selected="${isActive}"
+            data-cat-tab="${cat.id}"
+            onclick="selectCategory('${cat.id}')"
+            class="dpad-focus shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 border ${
+              isActive
+                ? 'bg-[#2563EB] border-[#38BDF8] text-white shadow-md shadow-[#2563EB]/30'
+                : 'bg-[#131824] border-[#242D40] text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1A2132]'
+            }"
+          >
+            <span>${cat.label}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-[#0A0D14] text-[#94A3B8]'}">
+              ${count}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      renderApps();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+      renderApps();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'all';
+      document.getElementById('searchInput').value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderCategories();
+      renderApps();
+    }
+
+    function getFilteredApps() {
+      return appsList.filter(app => {
+        if (activeCategory === 'recommended' && !app.recommended) return false;
+        if (activeCategory !== 'all' && activeCategory !== 'recommended' && app.category !== activeCategory) return false;
+
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          return (
+            (app.name || '').toLowerCase().includes(q) ||
+            (app.description || '').toLowerCase().includes(q) ||
+            (app.packageId || '').toLowerCase().includes(q) ||
+            getCategoryLabel(app.category).toLowerCase().includes(q)
+          );
+        }
+        return true;
+      });
+    }
+
+    function buildIconMarkup(app, sizeClass = 'w-12 h-12 text-base') {
+      const initials = (app.name || 'BM').trim().slice(0, 2).toUpperCase();
+      const bg = app.color || '#2563EB';
+      if (app.icon && app.icon.trim().startsWith('http')) {
+        return `<img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" class="${sizeClass} rounded-xl object-cover bg-[#1A2132]" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl flex items-center justify-center font-extrabold text-white\\' style=\\'background:${bg}\\'>${initials}</div>'" />`;
+      }
+      return `<div class="${sizeClass} rounded-xl flex items-center justify-center font-extrabold text-white shadow-inner shrink-0" style="background: linear-gradient(135deg, ${bg}, #0F172A)">${initials}</div>`;
+    }
+
+    function renderApps() {
+      const filtered = getFilteredApps();
+      const grid = document.getElementById('appGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(app => `
+        <article
+          tabindex="0"
+          data-app-card="${escapeHtml(app.id)}"
+          onclick="openAppDetail('${escapeHtml(app.id)}')"
+          class="dpad-focus group bg-[#131824] hover:bg-[#1A2132] border border-[#242D40] hover:border-[#38BDF8]/50 rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all cursor-pointer"
+        >
+          <div class="space-y-3">
+            <div class="flex items-start gap-3.5">
+              ${buildIconMarkup(app, 'w-12 h-12 text-base')}
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm sm:text-base font-bold text-[#F1F5F9] truncate group-hover:text-[#38BDF8] transition-colors">
+                  ${escapeHtml(app.name)}
+                </h3>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-[#0A0D14] border border-[#242D40] text-[11px] font-semibold text-[#38BDF8]">
+                    ${escapeHtml(app.version || 'v1.0')}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-[#2563EB]/15 text-[11px] font-medium text-[#94A3B8]">
+                    ${getCategoryLabel(app.category)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-[#94A3B8] line-clamp-2 leading-relaxed">
+              ${escapeHtml(app.description || '')}
+            </p>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between gap-2">
+            <span class="text-xs text-[#94A3B8] font-medium">${escapeHtml(app.size || 'APK')}</span>
+            <a
+              href="${escapeHtml(app.downloadUrl || '#thay-link-apk-tai-day')}"
+              onclick="event.stopPropagation(); handleDownloadClick(event, this.getAttribute('href'), '${escapeHtml(app.name)}')"
+              class="dpad-focus px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Tải về</span>
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function handleDownloadClick(e, url, appName) {
+      if (!url || url === '#thay-link-apk-tai-day') {
+        e.preventDefault();
+        showToast(`Link tải ${appName} đang là mẫu. Hãy đăng nhập Cấu hình để gắn link APK thật!`, 'info');
+        return;
+      }
+      showToast(`Đang bắt đầu tải xuống ${appName}...`, 'success');
+    }
+
+    // =========================================================
+    // MODAL: CHI TIẾT ỨNG DỤNG
+    // =========================================================
+    function openAppDetail(appId) {
+      const app = appsList.find(a => a.id === appId);
+      if (!app) return;
+
+      document.getElementById('detailIconWrap').innerHTML = buildIconMarkup(app, 'w-14 h-14 text-lg');
+      document.getElementById('detailName').textContent = app.name;
+      document.getElementById('detailVersion').textContent = app.version || 'v1.0';
+      document.getElementById('detailCategory').textContent = getCategoryLabel(app.category);
+      document.getElementById('detailSize').textContent = app.size || 'APK';
+      document.getElementById('detailPackageId').textContent = app.packageId || 'com.bmauto.' + app.id;
+      document.getElementById('detailDesc').textContent = app.description || 'Chưa có mô tả.';
+      document.getElementById('detailNotes').textContent = app.notes || '• Phiên bản ổn định cho Android Box & Android TV.';
+      document.getElementById('detailLinkInput').value = app.downloadUrl || '#thay-link-apk-tai-day';
+
+      const dlBtn = document.getElementById('detailDownloadBtn');
+      dlBtn.setAttribute('href', app.downloadUrl || '#thay-link-apk-tai-day');
+      dlBtn.dataset.name = app.name;
+
+      openModal('appDetailModal');
+    }
+
+    // =========================================================
+    // MODAL: ỦNG HỘ BM AUTO (VIETQR) & LIÊN HỆ
+    // =========================================================
+    function openDonateModal() {
+      const { bankId, accountNo, accountName, addInfo } = siteConfig.vietqr;
+      document.getElementById('donateBankLabel').textContent = `NGÂN HÀNG ${bankId}`;
+      document.getElementById('donateOwnerLabel').textContent = accountName;
+      document.getElementById('donateAccountLabel').textContent = accountNo;
+      document.getElementById('donateNoteLabel').textContent = `Nội dung: ${addInfo}`;
+
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accountNo)}-compact2.png?addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(accountName)}`;
+      const img = document.getElementById('vietqrImage');
+      const fallback = document.getElementById('vietqrFallback');
+      img.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      img.dataset.seed = `${bankId}|${accountNo}|${accountName}|${addInfo}`;
+      img.src = qrUrl;
+
+      openModal('donateModal');
+    }
+
+    function openContactModal() {
+      const { phone, zalo, facebookUrl, facebookLabel } = siteConfig.contact;
+      const phoneLink = document.getElementById('contactPhoneLink');
+      phoneLink.href = `tel:${phone.replace(/[^0-9+]/g, '')}`;
+      phoneLink.textContent = phone;
+
+      const zaloUrl = zalo.startsWith('http') ? zalo : `https://zalo.me/${zalo.replace(/[^0-9]/g, '')}`;
+      const zaloLink = document.getElementById('contactZaloLink');
+      zaloLink.href = zaloUrl;
+      zaloLink.textContent = zalo;
+
+      const fbLink = document.getElementById('contactFbLink');
+      fbLink.href = facebookUrl;
+      fbLink.textContent = facebookLabel || facebookUrl.replace(/^https?:\/\//, '');
+
+      setQrImage('zaloQrImg', 'zaloQrFallback', zaloUrl);
+      setQrImage('fbQrImg', 'fbQrFallback', facebookUrl);
+
+      openModal('contactModal');
+    }
+
+    function setQrImage(imgId, fallbackId, dataUrl) {
+      const img = document.getElementById(imgId);
+      const fallback = document.getElementById(fallbackId);
+      img.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      img.dataset.seed = dataUrl;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(dataUrl)}`;
+    }
+
+    function handleQrImageError(imgEl, canvasId) {
+      imgEl.classList.add('hidden');
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      drawFallbackQr(canvas, imgEl.dataset.seed || 'BM-AUTO-STORE');
+    }
+
+    function drawFallbackQr(canvas, seedText) {
+      const ctx = canvas.getContext('2d');
+      const modules = 21;
+      const cell = Math.floor(canvas.width / modules);
+      const pad = Math.floor((canvas.width - cell * modules) / 2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const finder = (gx, gy) => {
+        ctx.fillStyle = '#0A0D14';
+        ctx.fillRect(pad + gx * cell, pad + gy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(pad + (gx + 1) * cell, pad + (gy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#0A0D14';
+        ctx.fillRect(pad + (gx + 2) * cell, pad + (gy + 2) * cell, 3 * cell, 3 * cell);
+      };
+      finder(0, 0);
+      finder(modules - 7, 0);
+      finder(0, modules - 7);
+
+      ctx.fillStyle = '#0A0D14';
+      for (let y = 0; y < modules; y++) {
+        for (let x = 0; x < modules; x++) {
+          if ((x < 8 && y < 8) || (x >= modules - 8 && y < 8) || (x < 8 && y >= modules - 8)) continue;
+          hash = Math.imul(hash ^ (x * 37 + y * 17), 16777619);
+          if ((hash >>> 0) % 2 === 0) {
+            ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    // =========================================================
+    // MODAL ĐƯỢC BẢO VỆ: CẤU HÌNH & DỮ LIỆU JSON
+    // =========================================================
+    function openConfigModal() {
+      if (!isAdminAuthenticated()) {
+        openAdminLoginModal();
+        return;
+      }
+      switchConfigTab('apps');
+      refreshConfigModalData();
+      openModal('configModal');
+    }
+
+    function refreshConfigModalData() {
+      document.getElementById('appsJsonEditor').value = JSON.stringify(appsList, null, 2);
+      renderManageAppsList();
+
+      document.getElementById('cfgSubtitle').value = siteConfig.subtitle || DEFAULT_SITE_CONFIG.subtitle;
+      document.getElementById('cfgBankId').value = siteConfig.vietqr.bankId;
+      document.getElementById('cfgAccountNo').value = siteConfig.vietqr.accountNo;
+      document.getElementById('cfgAccountName').value = siteConfig.vietqr.accountName;
+      document.getElementById('cfgAddInfo').value = siteConfig.vietqr.addInfo;
+      document.getElementById('cfgPhone').value = siteConfig.contact.phone;
+      document.getElementById('cfgZalo').value = siteConfig.contact.zalo;
+      document.getElementById('cfgFacebook').value = siteConfig.contact.facebookUrl;
+
+      document.getElementById('secAppsScriptUrl').value = getActiveAppsScriptUrl();
+    }
+
+    function switchConfigTab(tab) {
+      const tabs = {
+        apps: { btn: 'cfgTabAppsBtn', panel: 'cfgAppsPanel' },
+        site: { btn: 'cfgTabSiteBtn', panel: 'cfgSitePanel' },
+        security: { btn: 'cfgTabSecurityBtn', panel: 'cfgSecurityPanel' }
+      };
+
+      Object.keys(tabs).forEach(k => {
+        const active = k === tab;
+        document.getElementById(tabs[k].panel).classList.toggle('hidden', !active);
+        document.getElementById(tabs[k].btn).className = `shrink-0 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
+          active ? 'border-[#38BDF8] text-[#38BDF8]' : 'border-transparent text-[#94A3B8] hover:text-white'
+        }`;
+      });
+    }
+
+    function renderManageAppsList() {
+      document.getElementById('manageAppsCount').textContent = appsList.length;
+      const box = document.getElementById('manageAppsList');
+      box.innerHTML = appsList.map(app => `
+        <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#0A0D14] border border-[#242D40]">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#F1F5F9] truncate">${escapeHtml(app.name)} <span class="text-[#38BDF8] font-normal">(${escapeHtml(app.version || 'v1.0')})</span></div>
+            <div class="text-[11px] text-[#94A3B8] truncate">${getCategoryLabel(app.category)} • ${escapeHtml(app.size || 'APK')}</div>
+          </div>
+          <button type="button" onclick="deleteAppById('${escapeHtml(app.id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#EF4444]/15 hover:bg-[#EF4444]/30 text-[11px] font-bold text-red-300 shrink-0">
+            Xóa
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleQuickAddApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('addAppName').value.trim();
+      if (!name) return;
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now().toString(36).slice(-4);
+      const newApp = {
+        id,
+        name,
+        packageId: 'com.bmauto.' + id.replace(/-/g, ''),
+        version: document.getElementById('addAppVersion').value.trim() || 'v1.0',
+        size: document.getElementById('addAppSize').value.trim() || 'APK',
+        category: document.getElementById('addAppCategory').value,
+        recommended: false,
+        color: '#2563EB',
+        icon: '',
+        description: document.getElementById('addAppDesc').value.trim() || 'Ứng dụng cho Android Box & Android TV.',
+        notes: '• Được thêm từ trình quản trị BM Auto Store.',
+        downloadUrl: document.getElementById('addAppUrl').value.trim() || '#thay-link-apk-tai-day'
+      };
+      appsList.unshift(newApp);
+      saveToStorage();
+      renderCategories();
+      renderApps();
+      refreshConfigModalData();
+      e.target.reset();
+      showToast(`Đã thêm ứng dụng "${name}"!`, 'success');
+    }
+
+    function deleteAppById(id) {
+      appsList = appsList.filter(a => a.id !== id);
+      saveToStorage();
+      renderCategories();
+      renderApps();
+      refreshConfigModalData();
+      showToast('Đã xóa ứng dụng khỏi danh sách.', 'info');
+    }
+
+    async function fetchAppsFromUrl() {
+      const url = document.getElementById('jsonUrlInput').value.trim();
+      if (!url) {
+        showToast('Vui lòng nhập đường dẫn tệp JSON!', 'error');
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.apps) ? data.apps : null);
+        if (!arr) throw new Error('JSON không chứa mảng ứng dụng hợp lệ.');
+        document.getElementById('appsJsonEditor').value = JSON.stringify(arr, null, 2);
+        showToast(`Đã tải ${arr.length} ứng dụng. Bấm "Áp dụng JSON" để lưu.`, 'success');
+      } catch (err) {
+        showToast('Không thể tải JSON từ URL: ' + err.message, 'error');
+      }
+    }
+
+    function saveAppsJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('appsJsonEditor').value);
+        if (!Array.isArray(parsed)) throw new Error('Dữ liệu phải là một mảng JSON [...]');
+        appsList = parsed;
+        saveToStorage();
+        renderCategories();
+        renderApps();
+        refreshConfigModalData();
+        showToast('Đã lưu danh sách ứng dụng JSON thành công!', 'success');
+      } catch (err) {
+        showToast('Lỗi định dạng JSON: ' + err.message, 'error');
+      }
+    }
+
+    function exportAppsJson() {
+      const blob = new Blob([JSON.stringify(appsList, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bm-auto-store-apps.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất tệp bm-auto-store-apps.json', 'success');
+    }
+
+    function saveSiteConfigForm(e) {
+      e.preventDefault();
+      const fbUrl = document.getElementById('cfgFacebook').value.trim();
+      siteConfig = {
+        subtitle: document.getElementById('cfgSubtitle').value.trim() || DEFAULT_SITE_CONFIG.subtitle,
+        vietqr: {
+          bankId: document.getElementById('cfgBankId').value.trim().toUpperCase(),
+          accountNo: document.getElementById('cfgAccountNo').value.trim(),
+          accountName: document.getElementById('cfgAccountName').value.trim().toUpperCase(),
+          addInfo: document.getElementById('cfgAddInfo').value.trim()
+        },
+        contact: {
+          phone: document.getElementById('cfgPhone').value.trim(),
+          zalo: document.getElementById('cfgZalo').value.trim(),
+          facebookUrl: fbUrl,
+          facebookLabel: fbUrl.replace(/^https?:\/\/(www\.)?/, '')
+        }
+      };
+      saveToStorage();
+      applyHeaderSubtitle();
+      showToast('Đã lưu cấu hình thông tin & VietQR!', 'success');
+    }
+
+    function restoreDefaults() {
+      appsList = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+      saveToStorage();
+      applyHeaderSubtitle();
+      renderCategories();
+      renderApps();
+      refreshConfigModalData();
+      showToast('Đã khôi phục dữ liệu mặc định!', 'info');
+    }
+
+    // =========================================================
+    // TAB 3: ĐỔI MẬT KHẨU & CẦU NỐI OTP GMAIL
+    // =========================================================
+    async function handleChangePasswordSubmit(e) {
+      e.preventDefault();
+      const curr = document.getElementById('secCurrentPass').value;
+      const next = document.getElementById('secNewPass').value;
+      const conf = document.getElementById('secConfirmPass').value;
+
+      const ok = await verifyAdminPassword(curr);
+      if (!ok) {
+        showToast('Mật khẩu hiện tại không chính xác!', 'error');
+        return;
+      }
+      if (next.length < 8) {
+        showToast('Mật khẩu mới phải có tối thiểu 8 ký tự!', 'error');
+        return;
+      }
+      if (next !== conf) {
+        showToast('Mật khẩu xác nhận không khớp!', 'error');
+        return;
+      }
+
+      const hash = await hashAdminPassword(next);
+      localStorage.setItem(KEY_PASS_HASH, hash);
+      document.getElementById('generatedHashOutput').value = hash;
+      document.getElementById('generatedHashBox').classList.remove('hidden');
+      e.target.reset();
+      showToast('Đã cập nhật mật khẩu quản trị thành công!', 'success');
+    }
+
+    function saveAppsScriptUrl() {
+      const url = document.getElementById('secAppsScriptUrl').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('URL phải bắt đầu bằng https://script.google.com/...', 'error');
+        return;
+      }
+      localStorage.setItem(KEY_GAS_URL, url);
+      showToast(url ? 'Đã lưu URL cầu nối Google Apps Script!' : 'Đã xóa URL cầu nối Apps Script.', 'success');
+    }
+
+    async function sendTestOtpEmail() {
+      const url = document.getElementById('secAppsScriptUrl').value.trim() || getActiveAppsScriptUrl();
+      if (!url) {
+        showToast('Vui lòng dán và lưu URL Google Apps Script trước khi gửi thử!', 'error');
+        return;
+      }
+      const testOtp = generateRandomOtp6();
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            email: DEFAULT_AUTH_CONFIG.email,
+            username: DEFAULT_AUTH_CONFIG.username,
+            otp: testOtp,
+            action: 'login',
+            appName: 'BM Auto Store'
+          })
+        });
+        showToast('Đã gửi thử mã OTP 6 số ngẫu nhiên tới tienthanhaz@gmail.com!', 'success');
+      } catch (err) {
+        showToast('Lỗi gửi thử OTP: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================
+    // ĐIỀU HƯỚNG BÀN PHÍM / TV REMOTE D-PAD
+    // =========================================================
+    function setupDpadNavigation() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['appDetailModal', 'donateModal', 'contactModal', 'adminLoginModal', 'configModal'].forEach(closeModal);
+          return;
+        }
+
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        const modalOpen = ['appDetailModal', 'donateModal', 'contactModal', 'adminLoginModal', 'configModal'].some(
+          id => !document.getElementById(id).classList.contains('hidden')
+        );
+        if (modalOpen) return;
+
+        const tabs = Array.from(document.querySelectorAll('[data-cat-tab]'));
+        const cards = Array.from(document.querySelectorAll('[data-app-card]'));
+        const activeEl = document.activeElement;
+
+        const tabIdx = tabs.indexOf(activeEl);
+        if (tabIdx !== -1) {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            tabs[Math.min(tabs.length - 1, tabIdx + 1)].focus();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            tabs[Math.max(0, tabIdx - 1)].focus();
+          } else if (e.key === 'ArrowDown' && cards.length > 0) {
+            e.preventDefault();
+            cards[0].focus();
+          }
+          return;
+        }
+
+        const cardIdx = cards.indexOf(activeEl);
+        if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+          e.preventDefault();
+          if (cardIdx === -1) {
+            if (cards.length > 0) cards[0].focus();
+            return;
+          }
+
+          const firstTop = cards[0].getBoundingClientRect().top;
+          let cols = cards.findIndex(c => c.getBoundingClientRect().top > firstTop + 10);
+          if (cols === -1) cols = cards.length;
+
+          if (e.key === 'ArrowRight') {
+            cards[Math.min(cards.length - 1, cardIdx + 1)].focus();
+          } else if (e.key === 'ArrowLeft') {
+            cards[Math.max(0, cardIdx - 1)].focus();
+          } else if (e.key === 'ArrowDown') {
+            cards[Math.min(cards.length - 1, cardIdx + cols)].focus();
+          } else if (e.key === 'ArrowUp') {
+            if (cardIdx - cols < 0 && tabs.length > 0) {
+              const activeTab = tabs.find(t => t.dataset.catTab === activeCategory) || tabs[0];
+              activeTab.focus();
+            } else {
+              cards[Math.max(0, cardIdx - cols)].focus();
+            }
+          }
+          document.activeElement?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else if (e.key === 'Enter' && cardIdx !== -1) {
+          e.preventDefault();
+          cards[cardIdx].click();
+        }
+      });
+    }
+
+    // =========================================================
+    // TIỆN ÍCH CHUNG (MODAL, CLIPBOARD, TOAST)
+    // =========================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Đã sao chép!', 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200',
+        error: 'bg-red-500/20 border-red-500/40 text-red-200',
+        info: 'bg-[#1A2132] border-[#38BDF8]/40 text-[#F1F5F9]'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      box.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
